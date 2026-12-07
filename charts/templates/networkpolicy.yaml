@@ -40,4 +40,15 @@ spec:
               cnpg.io/cluster: {{ index .Values "cnpg-cluster" "fullnameOverride" }}
       ports:
         - {port: 5432, protocol: TCP}
+    {{- if .Values.networkPolicy.oidc.enabled }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.oidc.namespace }}
+          podSelector:
+            matchLabels:
+              {{- toYaml .Values.networkPolicy.oidc.podLabels | nindent 14 }}
+      ports:
+        - {port: {{ .Values.networkPolicy.oidc.port }}, protocol: TCP}
+    {{- end }}
 {{- end }}

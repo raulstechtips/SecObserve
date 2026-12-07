@@ -10,6 +10,12 @@ ingressRoute:
   entryPoints: [websecure]
 
 networkPolicy:
+  oidc:
+    enabled: false
+    namespace: traefik
+    podLabels:
+      app.kubernetes.io/name: traefik
+    port: 8443
   traefik:
     namespace: traefik
     podLabels:
@@ -75,7 +81,8 @@ secobserve:
         cpu: 500m
         memory: 512Mi
   backend:
-    existingSecret: secobserve-credentials
+    # Empty creates application credentials; set a name to use an existing Secret.
+    existingSecret: ""
     securityContext:
       enabled: true
       runAsNonRoot: true

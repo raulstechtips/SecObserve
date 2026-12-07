@@ -48,3 +48,22 @@ tests:
     asserts:
       - hasDocuments:
           count: 0
+  - it: permits only the configured OIDC pods and port when enabled
+    set:
+      networkPolicy.oidc.enabled: true
+      networkPolicy.oidc.namespace: identity
+      networkPolicy.oidc.podLabels: {app.kubernetes.io/name: identity-provider}
+      networkPolicy.oidc.port: 8180
+    asserts:
+      - equal:
+          path: spec.egress[2]
+          value:
+            to:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: identity
+                podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: identity-provider
+            ports:
+              - {port: 8180, protocol: TCP}

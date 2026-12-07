@@ -41,24 +41,20 @@ kubectl --context dev-k3s -n secobserve patch serviceaccount default \
   --type=merge -p '{"automountServiceAccountToken":false}'
 ```
 
-Provision these Secrets in that namespace through your secret manager or stdin.
-Do not put their values in this repository or temporary files:
+Provision the TLS Secret in that namespace. The chart generates the application
+credentials. Do not put secret values in this repository or temporary files:
 
 | Secret | Required keys |
 | --- | --- |
-| `secobserve-credentials` | `password`, `django_secret_key`, `field_encryption_key` |
 | `dev-raulstechtips-tls` | `tls.crt`, `tls.key` |
 
-Use a strong initial admin password, a random Django secret key, and a
-URL-safe base64-encoded 32-byte field encryption key. Keep these keys across
-upgrades. Changing `password` does not reset an existing administrator account.
 CNPG creates `secobserve-cnpg-cluster-app`; do not create this database Secret
 manually.
 
 The dev application is served at `https://secobserve.dev.raulstechtips.dev`.
 Traefik sends `/api/` and `/django-static/` to port 5000 and other requests
 to port 3000. Local login uses username `admin` and the initial password
-from `secobserve-credentials`.
+from `secobserve-secrets`.
 
 ## Production configuration and OIDC
 
@@ -74,9 +70,43 @@ and claim settings in `secobserve.backend.env`. Helm replaces these lists;
 retain the API URL, allowed hosts, CORS origin, admin settings, and
 `PGSSLMODE=require` when replacing them.
 
-Production NetworkPolicy currently allows DNS and PostgreSQL only. Before
-enabling OIDC, add the specific Keycloak egress rule in the production
-configuration. Keycloak sign-in is not configured or tested by this dev setup.
+Set `networkPolicy.oidc.enabled: true` to allow backend access to the configured
+OIDC ingress namespace, pod labels, and port. Defaults select Traefik pods on
+HTTPS port 8443. Use the public Keycloak realm URL for both backend and frontend
+`OIDC_AUTHORITY`. The hostname resolves to the cluster's Traefik load balancer.
+This uses the existing Keycloak ingress policy without permitting direct
+application access to Keycloak pods.
+
+Set backend `OIDC_GROUPS: groups` and
+`OIDC_LOGIN_ALLOWED_GROUPS: raulstechtips-system-admins` to restrict enterprise
+login. The public Keycloak client uses PKCE and has no client secret. A login
+group does not grant system administration: after the first enterprise login,
+the local admin can enable the user's Superuser flag in Access Control.
+
+### Generated application credentials
+
+With `secobserve.backend.existingSecret` empty, the wrapper creates
+`secobserve-secrets` containing the initial admin password, Django signing key,
+and a URL-safe base64-encoded 32-byte field encryption key. Helm upgrades reuse
+the existing Secret. DEV and production both generate credentials on a fresh
+installation. Set `secobserve.backend.existingSecret` only when supplying an
+externally managed Secret.
+
+For an existing installation that used `secobserve-credentials`, copy its three
+data fields into `secobserve-secrets` before upgrading, and give the new Secret
+the Helm release ownership labels and annotations. Transfer values through
+stdin, not a file. This keeps the administrator password and encryption keys
+unchanged while moving to chart-managed credentials.
+
+Argo CD renders Helm without cluster lookups. Its Application must ignore the
+three generated data fields in `secobserve-secrets` and set
+`RespectIgnoreDifferences=true`. This preserves the first generated values on
+later syncs. Back up this Secret with the database; replacing encryption keys
+can make stored encrypted fields unreadable. Changing the initial password
+does not reset an existing admin account.
+
+The wrapper and initial production deployment use `architecture: single` with
+one application pod. HA is a separate, later change.
 
 ## Checks
 
