@@ -10,7 +10,9 @@ PostgreSQL also stores the background task queue. Redis is not required.
 `activeProfile` defaults to `prod`. `global.activeProfile` takes precedence.
 The production profile rejects root containers, privilege escalation, added
 capabilities, disabled security contexts, and unconfined seccomp. It allows
-application ingress from Traefik and egress to cluster DNS and its database.
+application ingress from Traefik and egress to cluster DNS, its database, and
+public HTTPS endpoints. Public HTTPS egress excludes private, loopback, and
+link-local IPv4 ranges.
 The dev profile disables these NetworkPolicies and production validation, but
 keeps the same container security settings.
 

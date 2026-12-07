@@ -2,7 +2,7 @@ suite: Production network isolation
 templates:
   - templates/networkpolicy.yaml
 tests:
-  - it: permits only Traefik ingress and DNS and database egress
+  - it: permits Traefik ingress and DNS database and public HTTPS egress
     asserts:
       - equal:
           path: spec.podSelector.matchLabels["com.secobserve.tenant"]
@@ -42,6 +42,17 @@ tests:
                       cnpg.io/cluster: secobserve-cnpg-cluster
               ports:
                 - {port: 5432, protocol: TCP}
+            - to:
+                - ipBlock:
+                    cidr: 0.0.0.0/0
+                    except:
+                      - 10.0.0.0/8
+                      - 172.16.0.0/12
+                      - 192.168.0.0/16
+                      - 127.0.0.0/8
+                      - 169.254.0.0/16
+              ports:
+                - {port: 443, protocol: TCP}
   - it: omits application policy in the global dev profile
     set:
       global.activeProfile: dev
