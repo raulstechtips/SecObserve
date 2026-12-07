@@ -1,0 +1,21 @@
+{{- $app := .Values.secobserve -}}
+{{- if eq (include "secobserve-wrapper.activeProfile" .) "prod" -}}
+{{- if or (not $app.securityContext.enabled) (not $app.securityContext.runAsNonRoot) (eq (int $app.securityContext.runAsUser) 0) -}}
+{{- fail "prod requires a non-root pod security context" -}}
+{{- end -}}
+{{- range $name := list "frontend" "backend" "dbchecker" -}}
+{{- $context := index $app $name "securityContext" -}}
+{{- if or (not $context.enabled) (not $context.runAsNonRoot) (eq (int $context.runAsUser) 0) $context.allowPrivilegeEscalation $context.privileged -}}
+{{- fail (printf "prod requires a non-root container without privilege escalation (%s)" $name) -}}
+{{- end -}}
+{{- if or (not (has "ALL" ($context.capabilities.drop | default list))) (not (empty $context.capabilities.add)) -}}
+{{- fail (printf "prod requires dropping ALL capabilities without additions (%s)" $name) -}}
+{{- end -}}
+{{- if ne ($context.seccompProfile.type | default "") "RuntimeDefault" -}}
+{{- fail (printf "prod requires RuntimeDefault seccomp (%s)" $name) -}}
+{{- end -}}
+{{- end -}}
+{{- if not (empty $app.extraInitContainers) -}}
+{{- fail "prod does not permit extra init containers outside the validated security contexts" -}}
+{{- end -}}
+{{- end -}}

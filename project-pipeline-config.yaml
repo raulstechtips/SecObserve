@@ -1,0 +1,13 @@
+project-config:
+  project-name: secobserve
+  project-description: "SecObserve vulnerability management with CNPG"
+  project-namespace: secobserve
+  publish-targets: [ghcr]
+  helm-overrides:
+    - overrides.yaml
+  pipeline-steps:
+    helm-test: true
+    trivy-scan: true
+    opengrep-scan: true
+    helm-package-upload: true
+    helm-install: true

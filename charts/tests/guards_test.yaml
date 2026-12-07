@@ -1,0 +1,53 @@
+suite: Production security boundary
+templates:
+  - templates/validate.yaml
+tests:
+  - it: accepts the production defaults
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: rejects a root backend
+    set:
+      secobserve.backend.securityContext.runAsUser: 0
+    asserts:
+      - failedTemplate:
+          errorMessage: prod requires a non-root container without privilege escalation (backend)
+  - it: rejects privilege escalation
+    set:
+      secobserve.frontend.securityContext.allowPrivilegeEscalation: true
+    asserts:
+      - failedTemplate:
+          errorMessage: prod requires a non-root container without privilege escalation (frontend)
+  - it: rejects added capabilities
+    set:
+      secobserve.backend.securityContext.capabilities.add: [NET_ADMIN]
+    asserts:
+      - failedTemplate:
+          errorMessage: prod requires dropping ALL capabilities without additions (backend)
+  - it: rejects missing capability restrictions
+    set:
+      secobserve.dbchecker.securityContext.capabilities.drop: []
+    asserts:
+      - failedTemplate:
+          errorMessage: prod requires dropping ALL capabilities without additions (dbchecker)
+  - it: rejects unconfined seccomp
+    set:
+      secobserve.frontend.securityContext.seccompProfile.type: Unconfined
+    asserts:
+      - failedTemplate:
+          errorMessage: prod requires RuntimeDefault seccomp (frontend)
+  - it: global production prevents a local dev bypass
+    set:
+      activeProfile: dev
+      global.activeProfile: prod
+      secobserve.securityContext.enabled: false
+    asserts:
+      - failedTemplate:
+          errorMessage: prod requires a non-root pod security context
+  - it: permits explicit global dev settings
+    set:
+      global.activeProfile: dev
+      secobserve.securityContext.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0

@@ -1,0 +1,115 @@
+# Put environment settings in overrides and secret values in Kubernetes Secrets.
+activeProfile: prod
+global: {}
+
+ingressRoute:
+  enabled: false
+  host: ""
+  tlsSecretName: ""
+  ingressClass: traefik-external
+  entryPoints: [websecure]
+
+networkPolicy:
+  traefik:
+    namespace: traefik
+    podLabels:
+      app.kubernetes.io/name: traefik
+
+cnpg-cluster:
+  fullnameOverride: secobserve-cnpg-cluster
+  storage:
+    size: 5Gi
+  walStorage:
+    size: 2Gi
+  networkPolicy:
+    clients:
+      - matchLabels:
+          com.secobserve.tenant: secobserve
+
+secobserve:
+  fullnameOverride: secobserve
+  architecture: single
+  replicaCount: 1
+  ingress:
+    enabled: false
+  postgresql:
+    enabled: false
+  database:
+    host: secobserve-cnpg-cluster-rw
+    port: 5432
+    name: app
+    username: app
+    passwordSecret:
+      name: secobserve-cnpg-cluster-app
+      key: password
+  securityContext:
+    enabled: true
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
+    fsGroup: 1001
+    seccompProfile:
+      type: RuntimeDefault
+  frontend:
+    securityContext:
+      enabled: true
+      runAsNonRoot: true
+      runAsUser: 1001
+      runAsGroup: 1001
+      allowPrivilegeEscalation: false
+      privileged: false
+      capabilities:
+        drop: [ALL]
+      seccompProfile:
+        type: RuntimeDefault
+    env:
+      - name: API_BASE_URL
+        value: /api
+      - name: OIDC_ENABLE
+        value: "false"
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  backend:
+    existingSecret: secobserve-credentials
+    securityContext:
+      enabled: true
+      runAsNonRoot: true
+      runAsUser: 1001
+      runAsGroup: 1001
+      allowPrivilegeEscalation: false
+      privileged: false
+      capabilities:
+        drop: [ALL]
+      seccompProfile:
+        type: RuntimeDefault
+    env:
+      - name: ADMIN_USER
+        value: admin
+      - name: ADMIN_EMAIL
+        value: admin@raulstechtips.dev
+      - name: PGSSLMODE
+        value: require
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1500Mi
+  dbchecker:
+    securityContext:
+      enabled: true
+      runAsNonRoot: true
+      runAsUser: 1001
+      runAsGroup: 1001
+      allowPrivilegeEscalation: false
+      privileged: false
+      capabilities:
+        drop: [ALL]
+      seccompProfile:
+        type: RuntimeDefault

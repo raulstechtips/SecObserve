@@ -1,0 +1,13 @@
+apiVersion: v2
+name: secobserve
+description: SecObserve with CloudNativePG and a Traefik route
+type: application
+version: 0.1.0
+appVersion: "1.68.0"
+dependencies:
+  - name: secobserve
+    version: 2.0.0
+    repository: oci://ghcr.io/secobserve/charts
+  - name: cnpg-cluster
+    version: 0.2.0-main-60e1817-6
+    repository: oci://ghcr.io/raulstechtips/charts
