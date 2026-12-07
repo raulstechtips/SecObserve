@@ -2,7 +2,7 @@ apiVersion: v2
 name: secobserve
 description: SecObserve with CloudNativePG and a Traefik route
 type: application
-version: 0.1.0
+version: 0.1.0-main-f1ddb3b-2
 appVersion: "1.68.0"
 dependencies:
   - name: secobserve
