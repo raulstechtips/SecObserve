@@ -26,7 +26,9 @@ wrapper's external certificate setup, not PostgreSQL TLS.
 ## Deployment prerequisites
 
 The PR pipeline deploys release `secobserve` to namespace `secobserve` using
-`charts/overrides.yaml`. Create the namespace before the pipeline runs:
+`charts/overrides.yaml`. Jenkins requires branch names in the form
+`<type>/<KEY>-<number>[-text]`, for example
+`feature/DEVSECOPS-218-secobserve`. Create the namespace before the pipeline runs:
 
 ```sh
 kubectl --context dev-k3s create namespace secobserve

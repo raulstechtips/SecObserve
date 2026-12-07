@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+All notable changes to this project are documented in this file.
 
-- Add a SecObserve wrapper with CloudNativePG, production security checks, and Traefik routing.
-- Add dev overrides and the Jenkins PR deployment configuration.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Add the SecObserve wrapper chart with CloudNativePG, production network policies and security checks. Deploy pull request builds to the dev cluster at `secobserve.dev.raulstechtips.dev` ([DEVSECOPS-218](https://raulstechtips.atlassian.net/browse/DEVSECOPS-218)).
