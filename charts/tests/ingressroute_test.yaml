@@ -1,0 +1,30 @@
+suite: Browser and API routing
+templates:
+  - templates/ingressroute.yaml
+tests:
+  - it: creates no route until configured
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: routes dev API and frontend to their respective ports with TLS
+    values:
+      - ../overrides.yaml
+    asserts:
+      - equal:
+          path: spec.routes[0].match
+          value: Host(`secobserve.dev.raulstechtips.dev`) && (PathPrefix(`/api/`) || PathPrefix(`/django-static/`))
+      - equal:
+          path: spec.routes[0].services
+          value: [{name: secobserve-svc, port: 5000}]
+      - equal:
+          path: spec.routes[1].services
+          value: [{name: secobserve-svc, port: 3000}]
+      - equal:
+          path: spec.tls.secretName
+          value: dev-raulstechtips-tls
+  - it: rejects an enabled route without a hostname
+    set:
+      ingressRoute.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: ingressRoute.host is required

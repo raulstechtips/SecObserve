@@ -1,0 +1,9 @@
+dependencies:
+- name: secobserve
+  repository: oci://ghcr.io/secobserve/charts
+  version: 2.0.0
+- name: cnpg-cluster
+  repository: oci://ghcr.io/raulstechtips/charts
+  version: 0.2.0-main-60e1817-6
+digest: sha256:8de9df0ce2d8a1d90f6f3e799d41a2088a5dcbd417523eea9004200e6ddf0adb
+generated: "2026-12-07T13:04:43.520527-05:00"
