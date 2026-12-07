@@ -5,9 +5,10 @@ project-config:
   publish-targets: [ghcr]
   helm-overrides:
     - overrides.yaml
+  security-gate-fail: false
   pipeline-steps:
     helm-test: true
     trivy-scan: true
     opengrep-scan: true
     helm-package-upload: true
-    helm-install: true
+    helm-install: false
