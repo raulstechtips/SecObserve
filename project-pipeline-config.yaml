@@ -14,3 +14,4 @@ project-config:
     opengrep-scan: true
     helm-package-upload: true
     helm-install: false
+    argo-deploy: true
